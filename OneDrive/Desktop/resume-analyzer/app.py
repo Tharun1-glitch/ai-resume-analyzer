@@ -60,7 +60,8 @@ def get_ai_feedback(resume_text, jd_text, key):
     {resume_text}
     """
     models_to_try = ["gemini-2.5-flash", "gemini-2.5-flash-lite","gemini-3.5-flash","gemini-2.0-flash"]
-    last_error = None
+    error_details = []
+
     for model_name in models_to_try:
         for attempt in range(2):
             try:
@@ -70,12 +71,15 @@ def get_ai_feedback(resume_text, jd_text, key):
                 )
                 return response.text
             except APIError as e:
-                last_error = e
-            if e.code in(404,429,503):
-                time.sleep(2 * (attempt + 1))
-                continue
-            raise e
-    return last_error
+                error_details.append(f"{model_name} (try {attempt+1}): {e.code}")
+                if e.code in(404, 429, 503):
+                    time.sleep(2 * (attempt + 1))
+                    continue
+                return f"API Error ({e.code}): {e.message}"
+            except Exception as general_err:
+                return f"Unexpected error: {str(general_err)}"
+            
+    return ("*** AI Recruiter Feeedback is temporarily unavailable *** due to high" f"demand.\n\n**Debug info:**{', '.join(error_details)}")
 #-----MAIN UI CONTENT------#
 
 col1, col2 = st.columns(2, gap="large")
