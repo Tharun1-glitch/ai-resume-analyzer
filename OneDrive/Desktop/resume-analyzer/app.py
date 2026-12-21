@@ -70,7 +70,7 @@ def get_ai_feedback(resume_text, jd_text, key):
             return response.text
         except APIError as e:
             last_error = e
-            if e.code in(429,503):
+            if e.code in(404,429,503):
                 time.sleep(1)
                 continue
             raise e
