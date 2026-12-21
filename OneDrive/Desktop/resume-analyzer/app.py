@@ -59,19 +59,20 @@ def get_ai_feedback(resume_text, jd_text, key):
     Resume:
     {resume_text}
     """
-    models_to_try = ["gemini-2.5-flash", "gemini-2.5-flash-lite","gemini-3.5-flash"]
+    models_to_try = ["gemini-2.5-flash", "gemini-2.5-flash-lite","gemini-3.5-flash","gemini-2.0-flash"]
     last_error = None
     for model_name in models_to_try:
-        try:
-            response = client.models.generate_content(
+        for attempt in range(2):
+            try:
+                response = client.models.generate_content(
                 model = model_name,
                 contents= prompt,
-            )
-            return response.text
-        except APIError as e:
-            last_error = e
+                )
+                return response.text
+            except APIError as e:
+                last_error = e
             if e.code in(404,429,503):
-                time.sleep(1)
+                time.sleep(2 * (attempt + 1))
                 continue
             raise e
     return last_error
