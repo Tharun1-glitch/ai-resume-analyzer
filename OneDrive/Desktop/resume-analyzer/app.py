@@ -59,7 +59,7 @@ def get_ai_feedback(resume_text, jd_text, key):
     Resume:
     {resume_text}
     """
-    models_to_try = ["gemini-2.5-flash", "gemini-2.5-flash-lite","gemini-3.5-flash","gemini-2.0-flash"]
+    models_to_try = ["gemini-3.5-flash", "gemini3.5-flash-lite","gemini-3.8-flash","gemini-3.1-flash-lite"]
     error_details = []
 
     for model_name in models_to_try:
